@@ -86,6 +86,18 @@ ruff check src tests           # lint
 
 O CI no GitHub Actions (`.github/workflows/tests.yml`) roda lint, testes e E2E a cada push.
 
+### Evidências
+
+A pasta [`evidencias/`](evidencias/) guarda a última execução completa: relatório com o resultado de cada teste, relatórios HTML do pytest, JUnit XML e capturas de tela numeradas de cada cenário E2E (CT01–CT11).
+
+Para gerar de novo: **Actions → evidencias → Run workflow**. Localmente:
+
+```bash
+pytest --junitxml=evidencias/relatorios/backend.xml --html=evidencias/relatorios/backend.html --self-contained-html
+EVIDENCIAS_DIR=evidencias pytest -m e2e --junitxml=evidencias/relatorios/e2e.xml --html=evidencias/relatorios/e2e.html --self-contained-html
+python scripts/gerar_relatorio_evidencias.py evidencias
+```
+
 ## Regras de negócio (base para casos de teste)
 
 | ID | Regra |
