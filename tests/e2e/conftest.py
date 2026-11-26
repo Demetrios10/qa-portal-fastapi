@@ -1,9 +1,12 @@
 """Sobe o portal de verdade (uvicorn em thread) para os testes Playwright."""
 
+import os
+import re
 import socket
 import threading
 import time
 import uuid
+from pathlib import Path
 
 import pytest
 import uvicorn
@@ -14,6 +17,51 @@ from tests.e2e.pages.login_page import LoginPage, RegisterPage
 from tests.e2e.pages.tasks_page import TaskFormPage, TasksPage
 
 PASSWORD = "senha123"
+
+# Quando definida (ex.: EVIDENCIAS_DIR=evidencias), cada cenário E2E salva capturas de tela.
+EVIDENCE_DIR = os.getenv("EVIDENCIAS_DIR")
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9_-]+", "-", text).strip("-").lower()
+
+
+class Evidence:
+    """Salva capturas numeradas por cenário em <EVIDENCIAS_DIR>/e2e/<cenario>/."""
+
+    def __init__(self, page, scenario: str) -> None:
+        self._page = page
+        self._step = 0
+        self.folder = Path(EVIDENCE_DIR, "e2e", _slug(scenario)) if EVIDENCE_DIR else None
+
+    def capture(self, step_name: str) -> None:
+        if self.folder is None:
+            return
+        self._step += 1
+        self.folder.mkdir(parents=True, exist_ok=True)
+        path = self.folder / f"{self._step:02d}-{_slug(step_name)}.png"
+        self._page.screenshot(path=str(path), full_page=True)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item, f"rep_{report.when}", report)
+
+
+@pytest.fixture
+def evidence(page, request) -> Evidence:
+    return Evidence(page, request.node.name)
+
+
+@pytest.fixture(autouse=True)
+def final_evidence(evidence, request):
+    """Captura o estado final de todo cenário, aprovado ou não."""
+    yield
+    report = getattr(request.node, "rep_call", None)
+    result = "aprovado" if report is not None and report.passed else "falhou"
+    evidence.capture(f"final-{result}")
 
 
 def _free_port() -> int:
