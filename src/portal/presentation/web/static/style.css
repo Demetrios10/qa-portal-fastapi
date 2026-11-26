@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f5f6f8; --surface: #fff; --text: #1f2430; --muted: #6b7280;
   --primary: #2f5bea; --danger: #d64545; --success: #1f9d55; --warn: #c27c0e;
   --border: #e3e6ec; --radius: 10px;
@@ -22,7 +23,12 @@ a { color: var(--primary); }
 
 label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
 input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border);
-  border-radius: 8px; font: inherit; background: #fff; }
+  border-radius: 8px; font: inherit; background: #fff; color: #000;
+  -webkit-text-fill-color: #000; caret-color: #000; opacity: 1; }
+input::placeholder, textarea::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+input:-webkit-autofill, input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #000; box-shadow: 0 0 0 1000px #fff inset; }
 [aria-invalid="true"] { border-color: var(--danger); }
 .register h1, .register label { color: #000; }
 .field-error { color: var(--danger); font-size: 13px; margin: 4px 0 0; }
