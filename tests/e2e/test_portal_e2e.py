@@ -100,6 +100,12 @@ class TestTaskManagement:
         expect(tasks_page.rows).to_have_count(1)
         expect(tasks_page.row("Tela de sinistros")).to_be_visible()
 
+        tasks_page.open_summary("in_progress")
+        expect(tasks_page.rows).to_have_count(1)
+        expect(tasks_page.page.get_by_test_id("summary-link-in_progress")).to_have_attribute(
+            "aria-current", "page"
+        )
+
         tasks_page.filter(search="inexistente")
         expect(tasks_page.empty_state).to_contain_text("Nenhuma tarefa encontrada")
 

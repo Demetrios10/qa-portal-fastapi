@@ -79,13 +79,15 @@ class ListTasks(_TaskUseCase):
         today = self._clock.now().date()
 
         return TaskListResult(
-            tasks=[task for task in all_tasks if _matches(task, task_filter)],
+            tasks=[task for task in all_tasks if _matches(task, task_filter, today)],
             summary=_summarize(all_tasks, today),
         )
 
 
-def _matches(task: Task, task_filter: TaskFilter) -> bool:
+def _matches(task: Task, task_filter: TaskFilter, today: date) -> bool:
     if task_filter.status is not None and task.status is not task_filter.status:
+        return False
+    if task_filter.overdue_only and not task.is_overdue(today):
         return False
     term = task_filter.search.strip().lower()
     return not term or term in task.title.lower() or term in task.description.lower()

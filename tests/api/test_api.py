@@ -108,6 +108,9 @@ class TestTasksApi:
         assert [t["title"] for t in body["items"]] == ["API de sinistros"]
         assert body["summary"]["total"] == 2
 
+        overdue = client.get("/api/tasks", headers=auth, params={"overdue": "true"}).json()
+        assert overdue["items"] == []
+
         assert client.get("/api/tasks", headers=auth, params={"status": "xyz"}).status_code == 422
 
     def test_user_cannot_see_tasks_of_another_user(self, client, auth):

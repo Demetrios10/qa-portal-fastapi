@@ -24,16 +24,22 @@ def list_tasks(
     container: ContainerDep,
     status_filter: Annotated[str, Query(alias="status")] = "",
     q: str = "",
+    overdue: bool = False,
 ) -> Response:
     selected_status = _parse_status_filter(status_filter)
-    result = container.list_tasks.execute(user.id, TaskFilter(status=selected_status, search=q))
+    task_filter = TaskFilter(status=selected_status, search=q, overdue_only=overdue)
+    result = container.list_tasks.execute(user.id, task_filter)
     return render(
         request,
         "tasks/list.html",
         {
             "user": user,
             "result": result,
-            "filters": {"status": selected_status.value if selected_status else "", "q": q},
+            "filters": {
+                "status": selected_status.value if selected_status else "",
+                "q": q,
+                "overdue": overdue,
+            },
         },
     )
 

@@ -8,7 +8,7 @@ from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from starlette.responses import Response
 
-from portal.domain.entities import Priority, TaskStatus
+from portal.domain.entities import Priority, Task, TaskStatus
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -37,6 +37,23 @@ FLASH_MESSAGES = {
     "status_changed": "Status atualizado.",
 }
 
+
+def due_hint(task: Task, today: date) -> tuple[str, str] | None:
+    """Texto relativo do prazo e o tom visual: ('vence em 3 dias', 'soon')."""
+    if task.due_date is None or task.status is TaskStatus.DONE:
+        return None
+    days = (task.due_date - today).days
+    if days < 0:
+        late = -days
+        return (f"atrasada há {late} dia{'s' if late > 1 else ''}", "late")
+    if days == 0:
+        return ("vence hoje", "soon")
+    if days == 1:
+        return ("vence amanhã", "soon")
+    tone = "soon" if days <= 3 else "ok"
+    return (f"vence em {days} dias", tone)
+
+
 FLASH_ERRORS = {
     "invalid_transition": "Transição de status não permitida.",
 }
@@ -48,6 +65,7 @@ templates.env.globals.update(
     transition_labels=TRANSITION_LABELS,
     statuses=list(TaskStatus),
     priorities=list(Priority),
+    due_hint=due_hint,
 )
 
 

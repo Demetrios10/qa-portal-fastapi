@@ -21,12 +21,30 @@
 
   <main class="container">
     {% if flash %}
-      <div class="alert alert-success" role="status" data-testid="flash-message">{{ flash }}</div>
+      <div class="alert alert-success" role="status">
+        <span data-testid="flash-message">{{ flash }}</span>
+        <button type="button" class="alert-close" aria-label="Fechar mensagem" data-testid="flash-close">×</button>
+      </div>
     {% endif %}
     {% if flash_error %}
-      <div class="alert alert-error" role="alert" data-testid="flash-error">{{ flash_error }}</div>
+      <div class="alert alert-error" role="alert">
+        <span data-testid="flash-error">{{ flash_error }}</span>
+        <button type="button" class="alert-close" aria-label="Fechar mensagem">×</button>
+      </div>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  <script>
+    document.querySelectorAll('.alert-close').forEach((button) => {
+      button.addEventListener('click', () => button.parentElement.remove());
+    });
+    // Remove ?message= da URL para a mensagem não voltar ao recarregar a página.
+    if (location.search.includes('message=') || location.search.includes('error=')) {
+      const url = new URL(location.href);
+      url.searchParams.delete('message');
+      url.searchParams.delete('error');
+      history.replaceState(null, '', url);
+    }
+  </script>
 </body>
 </html>

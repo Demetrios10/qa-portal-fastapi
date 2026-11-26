@@ -25,6 +25,7 @@ class TaskInput:
 class TaskFilter:
     status: TaskStatus | None = None
     search: str = ""
+    overdue_only: bool = False
 
 
 @dataclass(frozen=True)

@@ -50,8 +50,10 @@ def list_tasks(
     container: ContainerDep,
     status_filter: Annotated[TaskStatus | None, Query(alias="status")] = None,
     q: str = "",
+    overdue: bool = False,
 ) -> TaskListResponse:
-    result = container.list_tasks.execute(user.id, TaskFilter(status=status_filter, search=q))
+    task_filter = TaskFilter(status=status_filter, search=q, overdue_only=overdue)
+    result = container.list_tasks.execute(user.id, task_filter)
     today = date.today()
     return TaskListResponse(
         items=[TaskResponse.from_entity(task, today) for task in result.tasks],

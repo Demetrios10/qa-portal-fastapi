@@ -149,6 +149,11 @@ class TestListTasks:
         assert [t.title for t in by_status.tasks] == ["Exploratório de sinistros"]
         assert [t.title for t in by_search.tasks] == ["Regressivo de pagamentos"]
 
+    def test_filters_only_overdue_tasks(self, seeded, clock):
+        clock.current = datetime(2026, 11, 28)
+        result = ListTasks(seeded, clock).execute(OWNER, TaskFilter(overdue_only=True))
+        assert [t.title for t in result.tasks] == ["Regressivo de pagamentos"]
+
     def test_summary_counts_all_owner_tasks_regardless_of_filter(self, seeded, clock):
         clock.current = datetime(2026, 11, 28)
         result = ListTasks(seeded, clock).execute(OWNER, TaskFilter(search="nada"))

@@ -26,6 +26,10 @@ class TasksPage:
         title_cell = self.page.get_by_test_id("task-title").filter(has_text=exact_title)
         return self.rows.filter(has=title_cell)
 
+    def open_summary(self, key: str) -> None:
+        """Clica no card de resumo, que funciona como atalho de filtro."""
+        self.page.get_by_test_id(f"summary-link-{key}").click()
+
     def click_new_task(self) -> None:
         self.page.get_by_test_id("new-task-button").click()
 

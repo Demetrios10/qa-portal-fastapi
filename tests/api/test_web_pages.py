@@ -72,6 +72,13 @@ def test_invalid_transition_shows_flash_error(logged_client):
     assert 'data-testid="flash-error"' in response.text
 
 
+def test_overdue_shortcut_shows_empty_state_when_nothing_is_late(logged_client):
+    logged_client.post("/tasks", data={"title": "No prazo"})
+    response = logged_client.get("/tasks?overdue=true")
+    assert 'data-testid="empty-state"' in response.text
+    assert 'data-testid="summary-link-overdue"' in response.text
+
+
 def test_edit_page_of_missing_task_returns_404(logged_client):
     assert logged_client.get("/tasks/999/edit").status_code == 404
 
