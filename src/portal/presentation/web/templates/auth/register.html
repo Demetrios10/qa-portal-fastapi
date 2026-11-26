@@ -2,7 +2,7 @@
 {% from "_macros.html" import input %}
 {% block title %}Criar conta{% endblock %}
 {% block content %}
-<section class="card narrow">
+<section class="card narrow register">
   <h1>Criar conta</h1>
   <form method="post" action="/register" data-testid="register-form" novalidate>
     {{ input('name', 'Nome', form.get('name', ''), errors=errors) }}

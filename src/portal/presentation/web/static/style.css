@@ -24,6 +24,7 @@ label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
 input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border);
   border-radius: 8px; font: inherit; background: #fff; }
 [aria-invalid="true"] { border-color: var(--danger); }
+.register h1, .register label { color: #000; }
 .field-error { color: var(--danger); font-size: 13px; margin: 4px 0 0; }
 .hint, .muted { color: var(--muted); font-size: 13px; }
 small.muted { display: block; }
