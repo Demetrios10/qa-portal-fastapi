@@ -1,0 +1,51 @@
+name: evidencias
+
+# Executa toda a suíte e grava a pasta evidencias/ no repositório.
+# Disparo manual: Actions > evidencias > Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  evidencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: playwright install --with-deps chromium
+
+      - name: Limpar evidências anteriores
+        run: rm -rf evidencias
+
+      - name: Testes unitários, integração e API
+        run: >
+          pytest
+          --junitxml=evidencias/relatorios/backend.xml
+          --html=evidencias/relatorios/backend.html --self-contained-html
+
+      - name: Testes E2E com capturas de tela
+        if: always()
+        env:
+          EVIDENCIAS_DIR: evidencias
+        run: >
+          pytest -m e2e
+          --junitxml=evidencias/relatorios/e2e.xml
+          --html=evidencias/relatorios/e2e.html --self-contained-html
+
+      - name: Gerar relatório de evidências
+        if: always()
+        run: python scripts/gerar_relatorio_evidencias.py evidencias
+
+      - name: Salvar evidências no repositório
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898183+github-actions[bot]@users.noreply.github.com"
+          git add evidencias
+          git commit -m "evidencias: execução de $(date -u +%d/%m/%Y) (run ${{ github.run_id }})" || exit 0
+          git push
