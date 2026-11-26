@@ -1,0 +1,20 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check src tests
+      - name: Testes unitários, integração e API
+        run: pytest
+      - name: Instalar navegador do Playwright
+        run: playwright install --with-deps chromium
+      - name: Testes E2E
+        run: pytest -m e2e

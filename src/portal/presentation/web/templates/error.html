@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ops{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Ops!</h1>
+  <p data-testid="error-message">{{ message }}</p>
+  <a href="/tasks" class="btn" data-testid="back-to-tasks">Voltar para as tarefas</a>
+</section>
+{% endblock %}

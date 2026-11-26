@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Entrar{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Entrar</h1>
+  {% if error %}
+    <div class="alert alert-error" role="alert" data-testid="login-error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/login" data-testid="login-form" novalidate>
+    {{ input('email', 'E-mail', form.get('email', ''), type='email', attrs='autocomplete="username"') }}
+    {{ input('password', 'Senha', type='password', attrs='autocomplete="current-password"') }}
+    <button type="submit" class="btn btn-primary" data-testid="login-submit">Entrar</button>
+  </form>
+  <p class="muted">Ainda não tem conta? <a href="/register" data-testid="link-register">Cadastre-se</a></p>
+</section>
+{% endblock %}

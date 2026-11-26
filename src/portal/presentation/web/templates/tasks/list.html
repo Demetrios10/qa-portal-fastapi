@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Minhas tarefas{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Minhas tarefas</h1>
+  <a href="/tasks/new" class="btn btn-primary" data-testid="new-task-button">+ Nova tarefa</a>
+</div>
+
+{% set s = result.summary %}
+<section class="summary" data-testid="summary">
+  <div class="summary-card"><span>Total</span><strong data-testid="summary-total">{{ s.total }}</strong></div>
+  <div class="summary-card"><span>Pendentes</span><strong data-testid="summary-todo">{{ s.todo }}</strong></div>
+  <div class="summary-card"><span>Em andamento</span><strong data-testid="summary-in_progress">{{ s.in_progress }}</strong></div>
+  <div class="summary-card"><span>Concluídas</span><strong data-testid="summary-done">{{ s.done }}</strong></div>
+  <div class="summary-card warn"><span>Atrasadas</span><strong data-testid="summary-overdue">{{ s.overdue }}</strong></div>
+</section>
+
+<form method="get" action="/tasks" class="filters" data-testid="filter-form">
+  <label for="q" class="sr-only">Buscar</label>
+  <input id="q" name="q" type="search" placeholder="Buscar por título ou descrição"
+         value="{{ filters.q }}" data-testid="filter-search">
+  <label for="status" class="sr-only">Status</label>
+  <select id="status" name="status" data-testid="filter-status">
+    <option value="">Todos os status</option>
+    {% for st in statuses %}
+      <option value="{{ st.value }}" {% if filters.status == st.value %}selected{% endif %}>{{ status_labels[st] }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn" data-testid="filter-submit">Filtrar</button>
+  {% if filters.q or filters.status %}
+    <a href="/tasks" class="btn btn-ghost" data-testid="filter-clear">Limpar</a>
+  {% endif %}
+</form>
+
+{% if result.tasks %}
+<table class="tasks" data-testid="task-table">
+  <thead>
+    <tr><th>Título</th><th>Prioridade</th><th>Status</th><th>Data limite</th><th>Ações</th></tr>
+  </thead>
+  <tbody>
+  {% for task in result.tasks %}
+    {% set overdue = task.is_overdue(today) %}
+    <tr data-testid="task-row" data-task-id="{{ task.id }}" class="{{ 'overdue' if overdue }}">
+      <td>
+        <span class="task-title" data-testid="task-title">{{ task.title }}</span>
+        {% if task.description %}<small class="muted">{{ task.description }}</small>{% endif %}
+      </td>
+      <td><span class="badge priority-{{ task.priority.value }}" data-testid="task-priority">{{ priority_labels[task.priority] }}</span></td>
+      <td><span class="badge status-{{ task.status.value }}" data-testid="task-status">{{ status_labels[task.status] }}</span></td>
+      <td data-testid="task-due-date">
+        {{ task.due_date.strftime('%d/%m/%Y') if task.due_date else '—' }}
+        {% if overdue %}<span class="badge badge-danger" data-testid="task-overdue">Atrasada</span>{% endif %}
+      </td>
+      <td class="actions">
+        {% for next_status in task.allowed_transitions() %}
+          <form method="post" action="/tasks/{{ task.id }}/status">
+            <input type="hidden" name="new_status" value="{{ next_status.value }}">
+            <button type="submit" class="btn btn-small" data-testid="action-{{ next_status.value }}">{{ transition_labels[next_status] }}</button>
+          </form>
+        {% endfor %}
+        <a href="/tasks/{{ task.id }}/edit" class="btn btn-small" data-testid="action-edit">Editar</a>
+        <form method="post" action="/tasks/{{ task.id }}/delete"
+              onsubmit="return confirm('Tem certeza que deseja excluir esta tarefa?');">
+          <button type="submit" class="btn btn-small btn-danger" data-testid="action-delete">Excluir</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="empty" data-testid="empty-state">
+    {% if filters.q or filters.status %}
+      Nenhuma tarefa encontrada com os filtros atuais.
+    {% else %}
+      Você ainda não tem tarefas. Que tal criar a primeira?
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

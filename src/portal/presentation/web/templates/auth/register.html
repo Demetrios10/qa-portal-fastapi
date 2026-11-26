@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input %}
+{% block title %}Criar conta{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Criar conta</h1>
+  <form method="post" action="/register" data-testid="register-form" novalidate>
+    {{ input('name', 'Nome', form.get('name', ''), errors=errors) }}
+    {{ input('email', 'E-mail', form.get('email', ''), type='email', errors=errors) }}
+    {{ input('password', 'Senha', type='password', errors=errors) }}
+    <p class="hint">Mínimo de 8 caracteres, com letras e números.</p>
+    {{ input('password_confirmation', 'Confirme a senha', type='password', errors=errors) }}
+    <button type="submit" class="btn btn-primary" data-testid="register-submit">Cadastrar</button>
+  </form>
+  <p class="muted">Já tem conta? <a href="/login" data-testid="link-login">Entrar</a></p>
+</section>
+{% endblock %}

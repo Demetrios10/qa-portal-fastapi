@@ -1,0 +1,115 @@
+"""Cenários E2E com Playwright + Page Objects.
+
+Rodar: pytest -m e2e            (headless)
+       pytest -m e2e --headed   (vendo o navegador)
+"""
+
+from datetime import date, timedelta
+
+import pytest
+from playwright.sync_api import expect
+
+from tests.e2e.pages.login_page import LoginPage, RegisterPage
+
+pytestmark = pytest.mark.e2e
+
+
+class TestAuthentication:
+    def test_successful_login_shows_user_name(self, logged_in, tasks_page):
+        expect(tasks_page.user_name).to_have_text(f"Olá, {logged_in['name']}")
+        expect(tasks_page.empty_state).to_be_visible()
+
+    def test_login_with_wrong_password(self, page, live_server, new_user):
+        login = LoginPage(page, live_server).open()
+        login.login(new_user["email"], "senhaErrada1")
+        expect(login.error).to_have_text("E-mail ou senha inválidos.")
+
+    def test_register_with_weak_password(self, page, live_server):
+        register = RegisterPage(page, live_server).open()
+        register.register("Ana", "fraca@example.com", "123")
+        expect(register.field_error("password")).to_be_visible()
+
+    def test_protected_page_redirects_to_login(self, page, live_server):
+        page.goto(f"{live_server}/tasks")
+        expect(page).to_have_url(f"{live_server}/login")
+
+    def test_logout(self, logged_in, tasks_page, page, live_server):
+        tasks_page.logout()
+        expect(LoginPage(page, live_server).flash).to_have_text("Você saiu do portal.")
+
+
+class TestTaskManagement:
+    def test_create_task(self, logged_in, tasks_page, task_form):
+        tasks_page.click_new_task()
+        task_form.fill("Validar boleto", "Fluxo de pagamento", priority="high").save()
+
+        expect(tasks_page.flash).to_have_text("Tarefa criada com sucesso.")
+        row = tasks_page.row("Validar boleto")
+        expect(row.get_by_test_id("task-priority")).to_have_text("Alta")
+        expect(row.get_by_test_id("task-status")).to_have_text("Pendente")
+        expect(tasks_page.summary("total")).to_have_text("1")
+
+    @pytest.mark.parametrize(
+        ("title", "due_date", "field"),
+        [
+            ("ab", "", "title"),
+            ("Título válido", (date.today() - timedelta(days=1)).isoformat(), "due_date"),
+        ],
+        ids=["titulo-curto", "data-no-passado"],
+    )
+    def test_create_task_validation(self, logged_in, tasks_page, task_form, title, due_date, field):
+        tasks_page.click_new_task()
+        task_form.fill(title, due_date=due_date).save()
+
+        expect(task_form.errors).to_be_visible()
+        expect(task_form.field_error(field)).to_be_visible()
+
+    def test_status_flow_until_done(self, logged_in, tasks_page, task_form):
+        tasks_page.click_new_task()
+        task_form.fill("Regressivo sinistros").save()
+
+        tasks_page.change_status("Regressivo sinistros", "in_progress")
+        expect(tasks_page.summary("in_progress")).to_have_text("1")
+
+        tasks_page.change_status("Regressivo sinistros", "done")
+        row = tasks_page.row("Regressivo sinistros")
+        expect(row.get_by_test_id("task-status")).to_have_text("Concluída")
+        expect(row.get_by_test_id("action-done")).to_have_count(0)
+
+    def test_edit_task(self, logged_in, tasks_page, task_form):
+        tasks_page.click_new_task()
+        task_form.fill("Título antigo").save()
+
+        tasks_page.edit("Título antigo")
+        expect(task_form.heading).to_have_text("Editar tarefa")
+        task_form.fill("Título novo", priority="low").save()
+
+        expect(tasks_page.flash).to_have_text("Tarefa atualizada com sucesso.")
+        expect(tasks_page.row("Título novo")).to_be_visible()
+
+    def test_filter_by_search_and_status(self, logged_in, tasks_page, task_form):
+        for title in ("API de pagamentos", "Tela de sinistros"):
+            tasks_page.click_new_task()
+            task_form.fill(title).save()
+        tasks_page.change_status("Tela de sinistros", "in_progress")
+
+        tasks_page.filter(search="pagamentos")
+        expect(tasks_page.rows).to_have_count(1)
+
+        tasks_page.filter(status="in_progress")
+        expect(tasks_page.rows).to_have_count(1)
+        expect(tasks_page.row("Tela de sinistros")).to_be_visible()
+
+        tasks_page.filter(search="inexistente")
+        expect(tasks_page.empty_state).to_contain_text("Nenhuma tarefa encontrada")
+
+    def test_cancel_and_confirm_delete_dialog(self, logged_in, tasks_page, task_form):
+        tasks_page.click_new_task()
+        task_form.fill("Apagar depois").save()
+
+        tasks_page.delete("Apagar depois", confirm=False)
+        expect(tasks_page.row("Apagar depois")).to_be_visible()
+
+        tasks_page.delete("Apagar depois", confirm=True)
+        expect(tasks_page.flash).to_have_text("Tarefa excluída.")
+        expect(tasks_page.rows).to_have_count(0)

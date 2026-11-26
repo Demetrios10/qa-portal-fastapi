@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}QA Portal{% endblock %} · QA Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" data-testid="brand">QA Portal</a>
+    {% if user %}
+      <nav class="topbar-nav">
+        <span data-testid="user-name">Olá, {{ user.name }}</span>
+        <form method="post" action="/logout">
+          <button type="submit" class="btn btn-ghost" data-testid="logout-button">Sair</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% if flash %}
+      <div class="alert alert-success" role="status" data-testid="flash-message">{{ flash }}</div>
+    {% endif %}
+    {% if flash_error %}
+      <div class="alert alert-error" role="alert" data-testid="flash-error">{{ flash_error }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

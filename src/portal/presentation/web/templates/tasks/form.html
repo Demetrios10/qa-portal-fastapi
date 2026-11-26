@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, field_error %}
+{% block title %}{{ 'Editar tarefa' if task else 'Nova tarefa' }}{% endblock %}
+{% block content %}
+{% set editing = task is not none %}
+<section class="card">
+  <h1 data-testid="form-title">{{ 'Editar tarefa' if editing else 'Nova tarefa' }}</h1>
+
+  {% if errors %}
+    <div class="alert alert-error" role="alert" data-testid="form-errors">
+      Corrija os campos destacados para continuar.
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ '/tasks/%d/edit' % task.id if editing else '/tasks' }}"
+        data-testid="task-form" novalidate>
+    {{ input('title', 'Título *', form.title, errors=errors, attrs='maxlength="150"') }}
+
+    <label for="description">Descrição</label>
+    <textarea id="description" name="description" rows="4" data-testid="input-description"
+              {% if errors.get('description') %}aria-invalid="true"{% endif %}>{{ form.description }}</textarea>
+    {{ field_error(errors, 'description') }}
+
+    <label for="priority">Prioridade</label>
+    <select id="priority" name="priority" data-testid="input-priority">
+      {% for p in priorities %}
+        <option value="{{ p.value }}" {% if form.priority == p.value %}selected{% endif %}>{{ priority_labels[p] }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'priority') }}
+
+    {{ input('due_date', 'Data limite', form.due_date, type='date', errors=errors) }}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-testid="save-task">Salvar</button>
+      <a href="/tasks" class="btn btn-ghost" data-testid="cancel">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
