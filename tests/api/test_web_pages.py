@@ -66,6 +66,35 @@ def test_create_task_with_invalid_title_keeps_form_values(logged_client):
     assert "manter" in response.text
 
 
+@pytest.mark.parametrize("editing", [False, True], ids=["criacao", "edicao"])
+def test_invalid_due_date_keeps_form_values_without_saving(logged_client, editing):
+    url = "/tasks"
+    if editing:
+        created = logged_client.post("/tasks", data={"title": "Tarefa existente"})
+        assert created.status_code == 200
+        url = "/tasks/1/edit"
+
+    response = logged_client.post(
+        url,
+        data={
+            "title": "Alteração não salva",
+            "description": "Preserve esta descrição",
+            "priority": "high",
+            "due_date": "31/02/2027",
+        },
+    )
+
+    assert response.status_code == 422
+    assert 'data-testid="error-due_date"' in response.text
+    assert "Preserve esta descrição" in response.text
+    assert "31/02/2027" in response.text
+    assert 'value="high" selected' in response.text
+    listing = logged_client.get("/tasks")
+    assert "Alteração não salva" not in listing.text
+    if editing:
+        assert "Tarefa existente" in listing.text
+
+
 def test_invalid_transition_shows_flash_error(logged_client):
     logged_client.post("/tasks", data={"title": "Fluxo"})
     response = logged_client.post("/tasks/1/status", data={"new_status": "done"})
