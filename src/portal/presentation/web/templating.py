@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.responses import Response
 
 from portal.domain.entities import Priority, Task, TaskStatus
+from portal.presentation.dependencies import get_container
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 STATIC_DIR = Path(__file__).parent / "static"
@@ -75,7 +76,8 @@ def render(
     context: dict[str, Any] | None = None,
     status_code: int = 200,
 ) -> Response:
-    context = {"today": date.today(), **(context or {})}
+    today = get_container(request).clock.now().date()
+    context = {"today": today, **(context or {})}
     message_key = request.query_params.get("message", "")
     context.setdefault("flash", FLASH_MESSAGES.get(message_key))
     context.setdefault("flash_error", FLASH_ERRORS.get(request.query_params.get("error", "")))

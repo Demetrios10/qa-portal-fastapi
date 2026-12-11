@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from portal.application.ports import Clock
 from portal.application.use_cases.auth import AuthenticateUser, GetUser, RegisterUser
 from portal.application.use_cases.tasks import (
     ChangeTaskStatus,
@@ -34,6 +35,7 @@ class Container:
     delete_task: DeleteTask
     list_tasks: ListTasks
     token_signer: TokenSigner
+    clock: Clock
 
 
 def build_container(settings: Settings) -> Container:
@@ -56,4 +58,5 @@ def build_container(settings: Settings) -> Container:
         delete_task=DeleteTask(tasks, clock),
         list_tasks=ListTasks(tasks, clock),
         token_signer=TokenSigner(settings.secret_key, settings.session_max_age_seconds),
+        clock=clock,
     )

@@ -4,7 +4,6 @@ Erros de domínio são convertidos em HTTP pelos handlers em `errors.py`.
 """
 
 from dataclasses import asdict
-from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, status
@@ -54,7 +53,7 @@ def list_tasks(
 ) -> TaskListResponse:
     task_filter = TaskFilter(status=status_filter, search=q, overdue_only=overdue)
     result = container.list_tasks.execute(user.id, task_filter)
-    today = date.today()
+    today = container.clock.now().date()
     return TaskListResponse(
         items=[TaskResponse.from_entity(task, today) for task in result.tasks],
         summary=SummaryResponse(**asdict(result.summary)),
@@ -64,12 +63,13 @@ def list_tasks(
 @router.post("/tasks", status_code=status.HTTP_201_CREATED)
 def create_task(body: TaskRequest, user: ApiUser, container: ContainerDep) -> TaskResponse:
     task = container.create_task.execute(user.id, _to_input(body))
-    return TaskResponse.from_entity(task, date.today())
+    return TaskResponse.from_entity(task, container.clock.now().date())
 
 
 @router.get("/tasks/{task_id}")
 def get_task(task_id: int, user: ApiUser, container: ContainerDep) -> TaskResponse:
-    return TaskResponse.from_entity(container.get_task.execute(user.id, task_id), date.today())
+    task = container.get_task.execute(user.id, task_id)
+    return TaskResponse.from_entity(task, container.clock.now().date())
 
 
 @router.put("/tasks/{task_id}")
@@ -77,7 +77,7 @@ def update_task(
     task_id: int, body: TaskRequest, user: ApiUser, container: ContainerDep
 ) -> TaskResponse:
     task = container.update_task.execute(user.id, task_id, _to_input(body))
-    return TaskResponse.from_entity(task, date.today())
+    return TaskResponse.from_entity(task, container.clock.now().date())
 
 
 @router.patch("/tasks/{task_id}/status")
@@ -85,7 +85,7 @@ def change_status(
     task_id: int, body: StatusRequest, user: ApiUser, container: ContainerDep
 ) -> TaskResponse:
     task = container.change_task_status.execute(user.id, task_id, body.status)
-    return TaskResponse.from_entity(task, date.today())
+    return TaskResponse.from_entity(task, container.clock.now().date())
 
 
 @router.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
