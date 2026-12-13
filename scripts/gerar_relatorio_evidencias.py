@@ -34,9 +34,11 @@ class Case:
 
 def parse_cases(xml_file: Path) -> tuple[list[Case], str]:
     root = ET.parse(xml_file).getroot()
-    suite = root if root.tag == "testsuite" else root.find("testsuite")
-    cases = [_to_case(node) for node in suite.iter("testcase")]
-    return cases, suite.get("timestamp", "")
+    if root.tag not in {"testsuite", "testsuites"}:
+        raise ValueError(f"Raiz JUnit inválida em {xml_file}: {root.tag}")
+    timestamps = [node.get("timestamp") for node in root.iter("testsuite")]
+    cases = [_to_case(node) for node in root.iter("testcase")]
+    return cases, min((value for value in timestamps if value), default="")
 
 
 def _to_case(node: ET.Element) -> Case:
@@ -50,7 +52,9 @@ def _to_case(node: ET.Element) -> Case:
     for tag, outcome in (("failure", "falhou"), ("error", "falhou"), ("skipped", "ignorado")):
         found = node.find(tag)
         if found is not None:
-            result, message = outcome, (found.get("message") or "").splitlines()[0][:160]
+            result = outcome
+            details = (found.get("message") or found.text or "").strip().splitlines()
+            message = details[0][:160] if details else ""
             break
 
     return Case(
@@ -113,6 +117,8 @@ def _execution_section(timestamps: list[str]) -> list[str]:
 
 
 def _summary_section(cases: list[Case]) -> list[str]:
+    if not cases:
+        return ["## Resumo", "", "**Nenhum resultado de teste disponível.**", ""]
     lines = [
         "## Resumo",
         "",
@@ -147,8 +153,7 @@ def _e2e_section(folder: Path, cases: list[Case]) -> list[str]:
     lines = [
         "## Cenários E2E com capturas",
         "",
-        "Cada cenário tem uma pasta em [`e2e/`](e2e/) com capturas numeradas das etapas "
-        "e o estado final da tela.",
+        "Quando disponíveis, as capturas numeradas de cada cenário aparecem abaixo.",
         "",
     ]
     for case in cases:
@@ -210,6 +215,7 @@ def _structure_section() -> list[str]:
 def main() -> None:
     folder = Path(sys.argv[1] if len(sys.argv) > 1 else "evidencias")
     report = build_report(folder)
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / "README.md").write_text(report, encoding="utf-8")
     print(f"Relatório gerado em {folder / 'README.md'}")
 
