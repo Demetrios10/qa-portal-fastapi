@@ -88,14 +88,15 @@ O CI no GitHub Actions (`.github/workflows/tests.yml`) roda lint, testes e E2E a
 
 ### Evidências
 
-A pasta [`evidencias/`](evidencias/) guarda a última execução completa: relatório com o resultado de cada teste, relatórios HTML do pytest, JUnit XML e capturas de tela numeradas de cada cenário E2E (CT01–CT11).
+- [Relatório de referência de 26/11/2026](evidencias/README.md): resultados por teste, relatórios HTML e JUnit XML e capturas dos cenários de navegador.
+- [Execuções recentes do GitHub Actions](https://github.com/Demetrios10/qa-portal-fastapi/actions/workflows/tests.yml): status e logs por execução. O relatório e as capturas ficam no artefato `evidencias` por 30 dias.
 
-Para gerar de novo: **Actions → evidencias → Run workflow**. Localmente:
+Para reproduzir localmente sem sobrescrever a referência versionada, use uma pasta nova para cada execução (por exemplo, `artefatos-local`):
 
 ```bash
-pytest --junitxml=evidencias/relatorios/backend.xml --html=evidencias/relatorios/backend.html --self-contained-html
-EVIDENCIAS_DIR=evidencias pytest -m e2e --junitxml=evidencias/relatorios/e2e.xml --html=evidencias/relatorios/e2e.html --self-contained-html
-python scripts/gerar_relatorio_evidencias.py evidencias
+pytest --junitxml=artefatos-local/relatorios/backend.xml --html=artefatos-local/relatorios/backend.html --self-contained-html
+EVIDENCIAS_DIR=artefatos-local pytest -m e2e --junitxml=artefatos-local/relatorios/e2e.xml --html=artefatos-local/relatorios/e2e.html --self-contained-html
+python scripts/gerar_relatorio_evidencias.py artefatos-local
 ```
 
 ## Regras de negócio (base para casos de teste)
