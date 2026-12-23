@@ -66,6 +66,8 @@ uvicorn portal.main:app --app-dir src --reload
 
 Variáveis de ambiente opcionais: `PORTAL_DATABASE_PATH` (padrão `data/portal.db`), `PORTAL_SECRET_KEY`, `PORTAL_SESSION_MAX_AGE` (segundos).
 
+**Segurança:** o valor padrão de `PORTAL_SECRET_KEY` é uma chave de desenvolvimento publicamente conhecida. Use o projeto somente em ambiente local (loopback) com essa configuração. Antes de expor o serviço, configure uma chave aleatória e confidencial, TLS e revise os controles de produção; não versione chaves reais nem reutilize a chave dos testes.
+
 ## Testes
 
 ```bash
@@ -157,7 +159,7 @@ Todos os elementos interativos têm `data-testid`, então no Playwright basta `p
 ## Ideias para evoluir o portfólio
 
 - Testes de contrato da API com `schemathesis` a partir do `/openapi.json`
-- Relatórios com `pytest-html` ou Allure
+- Complementar os relatórios existentes de `pytest-html` com histórico de tendências (por exemplo, Allure)
 - Testes de acessibilidade com `axe-playwright-python`
 - Testes de carga com Locust nos endpoints da API
 - Trocar o SQLite por PostgreSQL criando só um novo repositório (o domínio não muda)
