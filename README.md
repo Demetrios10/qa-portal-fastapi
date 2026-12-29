@@ -163,3 +163,5 @@ Todos os elementos interativos têm `data-testid`, então no Playwright basta `p
 - Testes de acessibilidade com `axe-playwright-python`
 - Testes de carga com Locust nos endpoints da API
 - Trocar o SQLite por PostgreSQL criando só um novo repositório (o domínio não muda)
+
+[Guia de manutenção e qualidade](docs/GUIA-MANUTENCAO.md) — arquitetura, comandos de verificação e checklist de revisão.
