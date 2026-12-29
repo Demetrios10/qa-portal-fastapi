@@ -4,6 +4,7 @@ Cada classe tem uma única responsabilidade e recebe suas dependências
 pelo construtor (injeção de dependência), o que facilita os testes.
 """
 
+from collections import Counter
 from datetime import date
 
 from portal.application.dtos import TaskFilter, TaskInput, TaskListResult, TaskSummary
@@ -94,13 +95,11 @@ def _matches(task: Task, task_filter: TaskFilter, today: date) -> bool:
 
 
 def _summarize(tasks: list[Task], today: date) -> TaskSummary:
-    def count(status: TaskStatus) -> int:
-        return sum(1 for task in tasks if task.status is status)
-
+    counts = Counter(task.status for task in tasks)
     return TaskSummary(
         total=len(tasks),
-        todo=count(TaskStatus.TODO),
-        in_progress=count(TaskStatus.IN_PROGRESS),
-        done=count(TaskStatus.DONE),
+        todo=counts[TaskStatus.TODO],
+        in_progress=counts[TaskStatus.IN_PROGRESS],
+        done=counts[TaskStatus.DONE],
         overdue=sum(1 for task in tasks if task.is_overdue(today)),
     )
